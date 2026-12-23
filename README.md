@@ -9,6 +9,23 @@ walk over. Built in C on Cyclone DDS, OpenGL/GLFW and OpenSSL.
 - When time runs out, **most cells wins**. After 5 s everyone returns to the lobby, where the host starts the next round.
 - A 6th player **spectates** and joins automatically when a slot frees up.
 
+## My part
+
+My job was measuring the game and fixing what the tools found.
+
+- Ran every benchmark, `perf` run and Wireshark capture comparing the game before and after the team's threading and networking optimizations. Results are in `profiling/`
+- Ran the sanitizer builds and fixed the 6 memory leaks they reported. They came from DDS sample buffers that were never freed in `server.c`, `client.c` and two test tools
+- Fixed the client build after a merge dropped `net_config.c` from the Makefile
+- Reran all the tests (130 unit checks, integration and sanitizers) before we submitted
+
+The headline numbers, from the "Final build profiling" table further down:
+
+- Key press to move with 5 players: 153.6 ms before, 1.2 ms after
+- Server wake-ups: 863 per second before, 27 after
+- Messages sent in the same 5-player test: 1358 before, 584 after
+- Sanitizer leak reports: 6 before my fix, 0 after
+
+
 ## Quick start
 
 Tested on WSL (Ubuntu 24.04).
